@@ -2,6 +2,7 @@
 #include <string>
 #include <stack>
 #include <cctype>
+#include <vector>
 
 using namespace std;
 
@@ -31,7 +32,8 @@ int calculate(int a, int b, char op) {
 int precedence(char op) {
     if (op == '+' || op == '-') return 1;
     if (op == '*' || op == '/') return 2;
-    return 0;
+    if (op == '(')return 0;
+    return -1;
 }
 
 int evaluateExpression(const string& expr) {
@@ -68,6 +70,22 @@ int evaluateExpression(const string& expr) {
             operators.push(c);
 
         }
+        else if (c == '('){
+            operators.push(c);
+        }
+        else if (c == ')'){
+            while(!operators.empty() && operators.top() != '('){
+                int b = numbers.top(); numbers.pop();
+                int a = numbers.top(); numbers.pop();
+                char op = operators.top(); operators.pop();
+                numbers.push(calculate(a, b, op));
+            }
+            if (!operators.empty() && operators.top() == '('){
+                operators.pop();
+            } else {
+                cout << "括号不匹配" <<endl; 
+            }
+        }
         else {
             cout <<"非法字符: " << string(1, c) <<endl;;
         }
@@ -90,11 +108,28 @@ int evaluateExpression(const string& expr) {
 }
 
 int main() {
-    string expr1 = "3+5*2";
-    string expr2 = "10-6/2+3";
+    // 测试用例
+    vector<pair<string, int>> testCases = {
+        {"(3+5)*2", 16},      // 测试括号
+        {"3*(4+5)/2", 13},    // 测试嵌套括号
+        {"((2+3)*4)+5", 25},  // 测试多层嵌套
+        {"10/(2+3)", 2},      // 测试除法
+        {"3+5*2", 13},        // 测试优先级
+        {"10-6/2+3", 10},     // 测试混合运算
+    };
     
-    cout << expr1 << " = " << evaluateExpression(expr1) << endl;
-    cout << expr2 << " = " << evaluateExpression(expr2) << endl;
+    for (const auto& test : testCases) {
+        string expr = test.first;
+        int expected = test.second;
+        int result = evaluateExpression(expr);
+        
+        cout << expr << " = " << result;
+        if (result == expected) {
+            cout << " ✓" << endl;
+        } else {
+            cout << " ✗ (期望: " << expected << ")" << endl;
+        }
+    }
     
     return 0;
 }
